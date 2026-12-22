@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -77,8 +77,10 @@
       "blocks": ["skills"]
     },
     "models": {
-      "description": "Sonnet main model with an Opus advisor (only where the project sets neither)",
-      "settings": ["model", "advisorModel"],
+      "description": "Sonnet main model with an Opus advisor, and subagents on Sonnet 5.6 at medium effort (only where the project does not set them)",
+      "units": ["scripts/agents/default-model.mjs"],
+      "hooks": true,
+      "settings": ["model", "advisorModel", "env.CLAUDE_CODE_SUBAGENT_MODEL", "env.CLAUDE_CODE_SUBAGENT_EFFORT"],
       "blocks": ["models"]
     },
     "html-replies": {

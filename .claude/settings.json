@@ -2,7 +2,9 @@
   "model": "sonnet",
   "advisorModel": "opus",
   "env": {
-    "AM_NO_UPDATE_CHECK": "1"
+    "AM_NO_UPDATE_CHECK": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-6",
+    "CLAUDE_CODE_SUBAGENT_EFFORT": "medium"
   },
   "extraKnownMarketplaces": {
     "cursor-plugins": {
@@ -34,6 +36,15 @@
           {
             "type": "command",
             "command": "node \".claude/skills/pstack-bridge/scripts/require-model.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"scripts/agents/default-model.mjs\""
           }
         ]
       }

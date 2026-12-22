@@ -63,3 +63,9 @@
 **Decision:** `CLAUDE.md` keeps only what cannot be found by reading the repo. Lessons and retired rules are archived whole and searched on demand. Rules that must always hold stay in hooks (the sprint log).  
 **Alternatives:** Keep the long file (the cost above); delete old rules and lessons (the same mistakes get relearned); move everything to skills (they still need a pointer).  
 **Consequences:** A lesson helps only if the assistant searches for it, which the Lessons section asks for. Section headings changed, so the apply script now matches old headings too.
+
+### [2026-12-23] Subagents on Sonnet 5.6 at medium effort, by setting
+**Context:** The rule was only text in `CLAUDE.md`. In practice subagents ran on Sonnet 5.5 at the session's high effort.  
+**Decision:** Set the subagent model and effort in `.claude/settings.json`, and use a small hook for the agents that ignore the model setting. The full model ID is used because the name `sonnet` means 5.5 before Claude Code 2.1.354.  
+**Alternatives:** `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (also blocks an Opus agent the user asks for, such as a grader); text only (it was not followed).  
+**Consequences:** The pinned ID must be raised by hand when a newer Sonnet is wanted.

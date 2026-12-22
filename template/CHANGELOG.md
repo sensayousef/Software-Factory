@@ -2,6 +2,15 @@
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
 
+## 2.4.0 — 2026-12-23
+
+**Added**
+- Subagents run on Sonnet 5.6 at medium effort: `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_SUBAGENT_EFFORT` in `.claude/settings.json`. Before, only the text said so, and a subagent took the session's effort and often its model.
+- `scripts/agents/default-model.mjs`, a hook for the agents that ignore that setting (Explore, Plan, and agents whose own file names a model). It starts them on Sonnet unless the call names a model.
+
+**Note**
+- Needs Claude Code 2.1.354 or later to be complete. On older versions `sonnet` means Sonnet 5.5, so the agents the hook handles run on 5.5, at medium effort.
+
 ## 2.3.0 — 2026-12-23
 
 **Changed**

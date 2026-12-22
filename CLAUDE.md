@@ -53,7 +53,8 @@ When something breaks, behaves oddly, or you are corrected, search `tasks/lesson
 
 <!-- template:begin models -->
 ## Models
-- Sonnet is the main model and Opus answers through the `advisor` tool, both set in `.claude/settings.json`. Sonnet runs at medium effort, subagents included. Start an Opus or Fable agent only when the user names it.
+- Sonnet is the main model and Opus answers through the `advisor` tool, both set in `.claude/settings.json`. Sonnet runs at medium effort.
+- Subagents run on Sonnet 5.6 at medium effort. The settings do this, so leave `model` and `effort` out when starting one. Start an Opus or Fable agent only when the user names it.
 - Use the advisor when a second fix for the same problem fails, or before a choice that is hard to undo.
 <!-- template:end models -->
 

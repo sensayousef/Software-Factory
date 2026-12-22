@@ -2,7 +2,7 @@
 // Builds a small throwaway template and project repos; never touches real projects.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -279,6 +279,31 @@ test('every component except pstack plans nothing from pstack mode', (t) => {
   const target = repo(t, {});
   assert.doesNotMatch(JSON.stringify(plan({ target, components: DEFAULT_COMPONENTS })), /pstack/i);
   assert.doesNotMatch(previewOf(target, DEFAULT_COMPONENTS.join(',')), /pstack/i);
+});
+
+test('the models component sets the subagent model and effort and ships the hook with its script', (t) => {
+  const target = repo(t, { '.claude/settings.json': JSON.stringify({ model: 'opus', env: { MINE: '1' } }) });
+  apply({ target, components: ['models'] });
+  const s = JSON.parse(read(target, '.claude/settings.json'));
+  assert.deepEqual(s.env, { MINE: '1', CLAUDE_CODE_SUBAGENT_MODEL: 'claude-sonnet-5-6', CLAUDE_CODE_SUBAGENT_EFFORT: 'medium' });
+  assert.equal(s.model, 'opus', 'an existing setting is never replaced');
+  assert.match(s.hooks.PreToolUse[0].hooks[0].command, /scripts\/agents\/default-model\.mjs/);
+  assert.ok(existsSync(join(target, 'scripts/agents/default-model.mjs')));
+});
+
+test('an agent that would ignore the default model is started on Sonnet, a named model is kept', () => {
+  const hook = join(ROOT, 'scripts', 'agents', 'default-model.mjs');
+  const start = (input) => {
+    const { status, stdout } = spawnSync(process.execPath, [hook], { input, encoding: 'utf8' });
+    assert.equal(status, 0);
+    return stdout && JSON.parse(stdout).hookSpecificOutput.updatedInput;
+  };
+  const call = (tool_input) => start(JSON.stringify({ tool_name: 'Agent', tool_input }));
+  assert.deepEqual(call({ subagent_type: 'Explore', prompt: 'x' }), { subagent_type: 'Explore', prompt: 'x', model: 'sonnet' });
+  assert.equal(call({ subagent_type: 'architect' }).model, 'sonnet');
+  assert.equal(call({ subagent_type: 'general-purpose', model: 'opus' }), '');
+  for (const subagent_type of [undefined, 'general-purpose', 'claude', 'fork']) assert.equal(call({ subagent_type }), '', String(subagent_type));
+  assert.equal(start('not json'), '', 'an unreadable call is left alone');
 });
 
 test('the pstack component plans its skills, its settings, its block and only the model hook', (t) => {

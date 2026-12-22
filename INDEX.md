@@ -84,6 +84,7 @@
 | `sprint-log/check-sprint-log.mjs` | Stop hook — blocks session end if source code was edited but no sprint file was updated. |
 | `sprint-log/session-state.mjs` | Project settings from `.claude/template.json`, and one record file per edit so parallel edits are never lost. |
 | `sprint-log/sprint-log.selftest.mjs` | Hook tests: `node --test scripts/sprint-log/sprint-log.selftest.mjs`. |
+| `agents/default-model.mjs` | Agent hook: starts agents that ignore the subagent model setting on Sonnet, unless the call names a model. |
 | `template/apply.mjs` | Previews and applies the template to one project without overwriting its work. |
 | `template/scan.mjs` | Read-only scan of projects for improvements, with a decision record kept outside the repo. |
 | `template/rotate-logs.mjs` | Moves old Session Log entries of a project into `tasks/logs/`, byte for byte, preview first. |
@@ -122,7 +123,7 @@
 
 | File | What's inside |
 |---|---|
-| `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks, the pstack plugin pin, the Agent model-guard hook. |
+| `settings.json` | Sonnet main model + Opus advisor, subagents on Sonnet 5.6 at medium effort, permission allowlist, update check off for HTML pages, sprint-log hooks, the pstack plugin pin, the two Agent model hooks. |
 | `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `frontend-design`, `caveman`, `answer-me-with-html`. |
 | `skills/pstack/SKILL.md` | The `/pstack` switch (opt-in, changes no files): turns pstack mode on for one session, `/pstack off` returns. |
 | `skills/pstack-bridge/` | House rules for pstack mode, opened only by `/pstack`: `SKILL.md`, `models.md` (model per pstack role), `scripts/locate.mjs` (finds the installed plugin), `scripts/require-model.mjs` (refuses a pstack agent started without a model). |

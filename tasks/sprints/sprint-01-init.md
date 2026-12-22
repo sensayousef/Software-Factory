@@ -121,3 +121,8 @@
 - What changed: `CLAUDE.md`, `AGENTS.md`, `tasks/lessons.md`, `tasks/active.md`, `INDEX.md`, `docs/` (decisions, skills, template-sync), `project-kickoff`, pstack model table, model hook message and switch, `scripts/template/` (lib, apply, scan, 3 new tests), `template/` (manifest, changelog)
 - Why: the user asked to bring the template in line with the newest models after the same change in the projects
 - Status: 61 of 61 script tests, validator OK, leak check clean (names of private projects removed from this file). Pushed to PR 3
+
+### 2026-12-23 — Template 2.4.0: subagents on Sonnet 5.6 at medium effort
+- What changed: `.claude/settings.json` (two subagent settings, one Agent hook), `scripts/agents/default-model.mjs` (new), the models block in `CLAUDE.md`, manifest and changelog, two tests, `INDEX.md`, `docs/` (decisions, template-sync)
+- Why: the user saw subagents running on Sonnet 5.5 at high effort and wants Sonnet 5.6 at medium
+- Status: script tests, validator and leak check pass; checked with live subagents on Claude Code 2.1.348 and 2.1.356. Explore and similar agents reach 5.6 only from 2.1.354
