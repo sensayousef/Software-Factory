@@ -14,7 +14,7 @@
 | Cross-tool assistant rules / Read Aloud | `AGENTS.md` (root) |
 | Current project state (stage, sprint, stack) | `.context/current.md` |
 | Active sprint + goal | `tasks/active.md` → `tasks/sprints/sprint-NN-*.md` |
-| AI self-correction lessons | `tasks/lessons.md` → `## Active` |
+| AI self-correction lessons | `tasks/lessons.md` (new ones and titles), older text in `tasks/archive/lessons-*.md` |
 | Tech stack / folder structure / patterns | `docs/architecture.md` |
 | Architectural decision history (ADR) | `docs/decisions.md` |
 | Docs-only routing | `docs/INDEX.md` |
@@ -35,8 +35,8 @@
 
 | File | What's inside |
 |---|---|
-| `CLAUDE.md` | Auto-loaded session rules: session-start sequence, lookup rule, workflow, sprint-log rule, folder ownership, code rules, testing protocol, Read Aloud. |
-| `AGENTS.md` | Cross-tool instructions for any AI coding assistant (Codex, Cursor, Aider, etc.). Defers to `CLAUDE.md`; carries the Read Aloud rule. |
+| `CLAUDE.md` | Short project rules, auto-loaded: checks, where to look, project gotchas, sprint log, testing, lessons, Read Aloud. |
+| `AGENTS.md` | Points other AI tools to `CLAUDE.md` and adds what only they need. |
 | `INDEX.md` | This file. Master TOC. |
 | `.env.example` | Documented template for every env var the app needs. No real values ever — copy to `.env` (gitignored). |
 | `.gitignore` | Version-control exclusions (multi-stack: Node, Python, Java/Kotlin, Dart, Rust) + `.claude/sprint-sessions/`. |
@@ -57,7 +57,7 @@
 | File | What's inside |
 |---|---|
 | `active.md` | Routing table — which sprint files are running. **Read after `current.md`.** |
-| `lessons.md` | AI self-improvement lessons. `## Active` (enforce now) + `## Internalized` (graduated). |
+| `lessons.md` | Lessons to search when something breaks. New ones go under `## Active`; older ones move to `archive/lessons-<date>.md` and leave their title. |
 | `sprints/sprint-01-init.md` | Initial scaffold sprint. Sprint files carry a `## Session Log` (hook-enforced — see `CLAUDE.md`). |
 | `archive/` | Closed sprints (audit trail). Empty until the first sprint closes. |
 

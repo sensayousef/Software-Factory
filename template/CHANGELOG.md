@@ -2,6 +2,25 @@
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
 
+## 2.3.0 — 2026-12-23
+
+**Changed**
+- `CLAUDE.md` is about half its size (11.7 KB to 5.5 KB) and `AGENTS.md` only covers what other tools need. The newest models follow a short file with real check commands better than a long rule list.
+- Sessions no longer read the index, every sprint file and all lessons before starting. They look up what the task needs.
+- Lessons are searched when something breaks, not loaded at the start. Older ones move unchanged to `tasks/archive/lessons-<date>.md` and leave their title.
+- Testing: a requested test run is still one pass and a report. When building or fixing, the checks are run until they pass; the old wording forbade running anything twice.
+- No skill is loaded up front. `caveman` and `ponytail` stay installed, unchanged. The verdict line of a reply with a page is plain text.
+- The advisor is for a second failed fix or a choice that is hard to undo, not for every non-trivial task.
+- pstack roles run Sonnet at medium effort.
+- Dropped from `CLAUDE.md`: the folder table (the index has it), generic code rules, the scaling notes and the done checklist.
+
+**Fixed**
+- `apply.mjs` added a second copy of a section when the template had renamed its heading and the project had no markers. It now recognises every heading a section has had.
+- `scan.mjs` no longer reports an untouched section under its old name as the project's own.
+
+**Note**
+- The old wording is in this repository's history: `git show 73b0368:CLAUDE.md`. When applying to an existing project, copy its own `CLAUDE.md` and lessons to `tasks/archive/` first.
+
 ## 2.2.0 — 2026-12-17
 
 **Added**

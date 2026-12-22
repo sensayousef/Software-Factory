@@ -3,12 +3,12 @@
 # `inherit-parent`: the role runs on the session's model (omit `model`, spawn `general-purpose`). It never judges.
 # defaults: 3
 # budget: medium (high)
-feature, refactoring: sonnet high
-bug-fix: sonnet high
-perf-issue: sonnet high
-hillclimb: sonnet high
-judgment and prose: sonnet high
-arena runners: sonnet high, sonnet high
+feature, refactoring: sonnet medium
+bug-fix: sonnet medium
+perf-issue: sonnet medium
+hillclimb: sonnet medium
+judgment and prose: sonnet medium
+arena runners: sonnet medium, sonnet medium
 arena cross-judge pool: inherit-parent
 swarm workers: sonnet medium
-interrogate reviewers: sonnet high, sonnet high
+interrogate reviewers: sonnet medium, sonnet medium

@@ -57,3 +57,9 @@
 **Consequences:** About 7.4k tokens load once a session when the skill runs. `hosts.md` and `writing.md` are gone; `am.mjs` keeps its pinned hash.
 
 **Also 2026-12-18:** `caveman`, `security-and-hardening` and the frontend skill are upstream's files too (the frontend skill keeps the name `frontend-design`). The user's rule: a requested skill ships whole and unchanged. `systematic-debugging` and `tdd` still carry small edits (renamed sibling references, one removed pointer) and are listed for the user to decide.
+
+### [2026-12-23] Short instructions, searched lessons, checks that run until they pass
+**Context:** Newer models need fewer rules. Long always-loaded files slow a session down and are followed less well, and a session-start reading list had grown past what is useful. The testing rule also stopped the assistant from re-running a check on its own fix.  
+**Decision:** `CLAUDE.md` keeps only what cannot be found by reading the repo. Lessons and retired rules are archived whole and searched on demand. Rules that must always hold stay in hooks (the sprint log).  
+**Alternatives:** Keep the long file (the cost above); delete old rules and lessons (the same mistakes get relearned); move everything to skills (they still need a pointer).  
+**Consequences:** A lesson helps only if the assistant searches for it, which the Lessons section asks for. Section headings changed, so the apply script now matches old headings too.

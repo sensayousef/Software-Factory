@@ -29,7 +29,7 @@ Installing needs Node 22.20 or newer and network access. Core skills need neithe
 
 ## pstack mode (opt-in)
 
-The default mode is this template as it always was: the core skills (`ponytail`, `caveman`, `tdd`, `systematic-debugging`, `verification-before-completion` and the rest) stay installed and are used as `CLAUDE.md` says. pstack is an optional second mode for high-level work or work that needs real verification. [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan brings 22 playbooks and 60 skills.
+The default mode is this template as it always was: the core skills (`ponytail`, `caveman`, `tdd`, `systematic-debugging`, `verification-before-completion` and the rest) stay installed and are used when a task calls for them. None is loaded up front. pstack is an optional second mode for high-level work or work that needs real verification. [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan brings 22 playbooks and 60 skills.
 
 Type `/pstack` to switch one session to pstack mode and `/pstack off` to return. The switch (`.claude/skills/pstack/SKILL.md`) changes no files. House rules and scripts are in `.claude/skills/pstack-bridge/`, the model for each pstack role in `.claude/skills/pstack-bridge/models.md`, and the `deslop` skill in `.claude/skills/deslop/`.
 
@@ -37,7 +37,7 @@ Type `/pstack` to switch one session to pstack mode and `/pstack off` to return.
 |---|---|---|
 | What loads | Core skill descriptions only | Also the bridge rules and pstack's `poteto-mode`, opened on `/pstack` |
 | Approvals | As in `CLAUDE.md` | As in the bridge house rules, which win over pstack's own |
-| Replies | As in `CLAUDE.md` (caveman voice, pages) | As in the bridge house rules; Read Aloud stays full |
+| Replies | As in `CLAUDE.md` (plain text, pages) | As in the bridge house rules; Read Aloud stays full |
 | Cost | Lowest | Higher: subagent playbooks, stronger verification, advisor calls |
 
 **Set up once per clone**, from the project root (the commands match `.claude/skills/pstack-bridge/scripts/locate.mjs`):

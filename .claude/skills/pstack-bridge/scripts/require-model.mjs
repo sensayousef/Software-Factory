@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 
 const MESSAGE = 'Pass model and effort for this agent, taken from its role line in .claude/skills/pstack-bridge/models.md '
-  + '(for example model "sonnet", effort "high"). Without them it runs on Opus, which this project uses only through the advisor.';
+  + '(for example model "sonnet", effort "medium"). Without them it runs on Opus, which this project uses only through the advisor.';
 
 function refused() {
   try {

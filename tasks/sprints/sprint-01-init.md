@@ -110,9 +110,14 @@
 ### 2026-12-18 — Page skill shipped exactly as upstream (reverses the 2026-12-05 trim)
 - What changed: `.claude/skills/answer-me-with-html/` is byte-identical to upstream at the pinned commit dd02b7a (trimmed `SKILL.md`, `hosts.md`, `writing.md` removed); `skills/catalog.json` (budget exception, `changes: none`), `docs/skills.md`, `docs/decisions.md` (ADR 2026-12-18), `INDEX.md`, `template/CHANGELOG.md`, manifest description (about 7,500 tokens). Pushed to PR 3.
 - Why: the user found the trimmed skill behaved differently from the one they set up, and asked for it unchanged in every project.
-- Status: 58/58 script tests, validator OK. Fixed on branches in Software warehouse (uncommitted), Batcave (chore/dual-mode-template), FrogoTrip (fix/page-skill-upstream), OmniCortex (fix/page-skill-upstream). Upstream's newest release (0.6.5) was not adopted: unaudited rewrite of am.mjs.
+- Status: 58/58 script tests, validator OK. Also fixed in the projects that had received the trimmed copy. Upstream's newest release (0.6.5) was not adopted: unaudited rewrite of am.mjs.
 
-### 2026-12-18 — Three more skills restored to upstream; why /pstack was missing in Batcave
-- What changed: `caveman`, `security-and-hardening` SKILL.md and the frontend skill (now `frontend-design`, was `ui-design`) are byte-identical to upstream; catalog `changes: none`, description limit 900 to 1000 tokens (upstream descriptions are longer), CLAUDE.md skills block, docs, changelog, ADR note. `docs/template-sync.md` got a Branches note. Applied in Software warehouse (uncommitted), Batcave and FrogoTrip.
-- Why: user's rule that requested skills ship whole. Cause of the missing `/pstack` in Batcave: the apply was committed on `chore/dual-mode-template`, but the user works on `ui/polish-pass`, which had only the old 3.0.0 `pstack-bridge`. Skills load from the checked-out branch.
-- Status: 58/58 tests, validator OK. Batcave: the three template commits were cherry-picked onto `ui/polish-pass` locally (sprint-log conflict kept both sides), not pushed. `systematic-debugging` and `tdd` still carry small edits.
+### 2026-12-18 — Three more skills restored to upstream; why /pstack was missing in one project
+- What changed: `caveman`, `security-and-hardening` SKILL.md and the frontend skill (now `frontend-design`, was `ui-design`) are byte-identical to upstream; catalog `changes: none`, description limit 900 to 1000 tokens (upstream descriptions are longer), CLAUDE.md skills block, docs, changelog, ADR note. `docs/template-sync.md` got a Branches note. Applied in the projects that use them.
+- Why: user's rule that requested skills ship whole. Cause of the missing `/pstack` in one project: the apply was committed on one branch, but the user works on another, which had only the old 3.0.0 `pstack-bridge`. Skills load from the checked-out branch.
+- Status: 58/58 tests, validator OK. In that project the template commits were cherry-picked onto the working branch. `systematic-debugging` and `tdd` still carry small edits.
+
+### 2026-12-23 — Template 2.3.0: short instructions, searched lessons
+- What changed: `CLAUDE.md`, `AGENTS.md`, `tasks/lessons.md`, `tasks/active.md`, `INDEX.md`, `docs/` (decisions, skills, template-sync), `project-kickoff`, pstack model table, model hook message and switch, `scripts/template/` (lib, apply, scan, 3 new tests), `template/` (manifest, changelog)
+- Why: the user asked to bring the template in line with the newest models after the same change in the projects
+- Status: 61 of 61 script tests, validator OK, leak check clean (names of private projects removed from this file). Pushed to PR 3

@@ -9,7 +9,7 @@ Work in order. Each step ends only when its output exists.
 
 1. **Requirements.** Ask one round of questions about users, core job, platforms, data, constraints and budget. Give a recommended answer for each. Output: the agreed scope in `.context/current.md`.
 2. **Research.** Use the `research` skill on the open technical choices: primary sources, current versions, existing projects or libraries that already solve most of it. Output: `docs/research.md` with a source link for each claim.
-3. **Decide.** Compare two or three approaches and pick one. Consult the advisor before committing. Output: an entry in `docs/decisions.md`, and the stack in `docs/architecture.md`.
+3. **Decide.** Compare two or three approaches and pick one. Consult the advisor before committing. Output: an entry in `docs/decisions.md`, the stack in `docs/architecture.md`, and in `CLAUDE.md` the project's one-line description and the exact check commands.
 4. **Select skills.** Run these from the repo root:
    - `node scripts/skills/select.mjs` lists packs detected from the files present.
    - `node scripts/skills/select.mjs --list` lists every pack. An empty repo detects nothing, so pick from the stack decided in step 3.

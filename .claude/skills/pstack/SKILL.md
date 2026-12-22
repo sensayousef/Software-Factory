@@ -14,10 +14,8 @@ An opt-in way of working for this session. It changes no files and ends with the
 2. Read once: `.claude/skills/pstack-bridge/SKILL.md`, the `poteto-mode` SKILL.md that locate.mjs names, and the Claude Code adapter that file names.
    Never run pstack's `setup-pstack`; edit `.claude/skills/pstack-bridge/models.md` instead.
 3. From here to the end of the session apply pstack and the bridge house rules. The default-mode rules below are SUSPENDED:
-   - Plan mode and confirm-before-coding on 3+ step work. Plan and wait only for big or hard-to-undo work: several pull requests, a new architecture, stored data, or money. Otherwise say the goal in one line and start.
-   - Loading `caveman` and `ponytail` at the first coding task.
+   - Planning habits from other skills. Plan and wait only for big or hard-to-undo work: several pull requests, a new architecture, stored data, or money. Otherwise say the goal in one line and start.
    - The `tdd`, `systematic-debugging` and `verification-before-completion` skills. pstack's playbooks and principles replace them.
-   - Caveman voice in the reply verdict line. Use a plain line. Read Aloud is unchanged.
    - Asking before commit, push and pull request. Standing permission on a feature branch: when work is proven, commit, push and open a ready pull request. Merge, deploy, force-push to a shared branch, deleting data, messages to anyone outside the project and spending still need asking.
    - The testing protocol applies when the user asks for testing, not while building or fixing your own change.
    - "After a correction add a lesson" becomes pstack's `correct`: first make the mistake impossible with a type, test, lint rule or hook if you can, then add the lesson to `tasks/lessons.md` under `## Active` and name that check.

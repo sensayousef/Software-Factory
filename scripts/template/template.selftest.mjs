@@ -153,6 +153,38 @@ test('a heading that differs only by a suffix or emoji is not duplicated', (t) =
   assert.equal(read(target, 'CLAUDE.md').match(/Sprint Rule/g).length, 1);
 });
 
+// The template renames its section after the project received it, with or without markers.
+function renamed(t) {
+  const templateRoot = template(t);
+  const text = read(templateRoot, 'CLAUDE.md').replace('## Sprint Rule\nnew wording', '## Sprint Log\nshort wording');
+  write(templateRoot, { 'CLAUDE.md': text });
+  git(templateRoot, 'commit', '-aqm', 'rename the section');
+  return templateRoot;
+}
+
+test('a section the template renamed is updated in place, not added a second time', (t) => {
+  const target = oldProject(t);
+  apply({ templateRoot: renamed(t), target, components: ['sprint-log'] });
+  const claude = read(target, 'CLAUDE.md');
+  assert.match(claude, /## Sprint Log\nshort wording/);
+  assert.doesNotMatch(claude, /## Sprint Rule/);
+  assert.match(claude, /## My Own Section\nkeep me/);
+});
+
+test('a renamed section the project reworded is a conflict, not a new section', (t) => {
+  const target = oldProject(t, { 'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nour team does it differently\n' });
+  assert.equal(byKey(plan({ templateRoot: renamed(t), target, components: ['sprint-log'] }))['block:sprint-log'], 'conflict');
+});
+
+test('the scan stays quiet about an untouched section under its old name', (t) => {
+  const target = oldProject(t);
+  const state = mkdtempSync(join(tmpdir(), 'state-'));
+  t.after(() => rmSync(state, { recursive: true, force: true }));
+  const keys = scan({ templateRoot: renamed(t), projects: [{ name: 'demo', path: target }], state }).findings.map((f) => f.key);
+  assert.deepEqual(keys.filter((k) => k.includes('Sprint Rule')), []);
+  assert.ok(keys.some((k) => k.includes('My Own Section')), 'the scan still reports the project\'s own section');
+});
+
 test('a hook edited only to name its code folders still updates', (t) => {
   const mine = '// our folders\nconst CODE_ROOTS = ["app/src/"];\n// old\n';
   const target = oldProject(t, { 'scripts/sprint-log/record.mjs': mine });

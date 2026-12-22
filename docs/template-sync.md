@@ -55,6 +55,7 @@ Reads each project without changing it and lists what is new since the last deci
 
 - Template-owned files are listed in `template/manifest.json`.
 - Template-owned `CLAUDE.md` text sits between markers. Everything outside them belongs to the project.
+- A section the template renamed is recognised under its old headings, taken from this repository's git history. A shallow clone does not have them.
 - Per-project values go in `.claude/template.json`, never into a shared script.
 
 ## Trim sprint logs
