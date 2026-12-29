@@ -9,7 +9,7 @@ Versions are set in `manifest.json`. A project records the version it received i
 
 **Added**
 - The `orchestrate` component: the `/orchestrate` skill. Sonnet agents do the work and a separate Opus agent scores every change; 9 out of 10 passes.
-- A live dashboard for it. The page is published before the work starts, updated at every step, and holds the final report at the same link. Each change shows its pull request and whether it is planned, in work, not merged yet or merged. Its layout ships as `assets/dashboard.html`, so a run only edits a small block of data.
+- A live dashboard for it. The page is published before the work starts, updated at every step, and holds the final report at the same link. Every pull request has its own card that says what it does in plain words and whether it is planned, in work, not merged yet or merged. Its layout ships as `assets/dashboard.html`, so a run only edits a small block of data.
 
 **Note**
 - A personal skill named `orchestrate` in `~/.claude/skills/` wins over this one.

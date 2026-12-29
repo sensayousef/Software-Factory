@@ -105,7 +105,7 @@ Pick the preset from the first word of the request. **(main)** = the main sessio
 The user follows the run on this page instead of in chat, so it exists before the work does and stays true while it goes on.
 
 1. **Before anything else,** copy `assets/dashboard.html` (next to this file) to a scratch folder outside the repo. Set its `<title>` to a two to four word name for the run, and fill in the `run` block. Publish it with the host's artifact tool, following that tool's own rules. It starts private. **Give the user the link straight away.**
-2. **One job per change, one pull request per job.** All jobs are listed from the plan on, so the page always answers: what is planned, being built, being graded, finished but not merged, and merged? The stages:
+2. **One card per pull request, from the plan on.** Each entry in `jobs` is one change with its own pull request and becomes a card. `line` says in one or two plain sentences what the pull request does and why, for someone who does not read code. `note` says where it stands: what it waits for, what was not tested, what is left. Never leave a card as only a title and a status. The stages:
 
 | `stage` | Means |
 |---|---|
@@ -117,10 +117,10 @@ The user follows the run on this page instead of in chat, so it exists before th
 | `done` | Finished in a run that has no pull requests |
 | `blocked`, `dropped` | Stuck, or decided against. `note` says why |
 
-3. **Update at every step:** a plan, agents starting, an agent returning, a score, a pull request opened or merged, a question for the user, the end. Edit the `run` block, add one `log` line, publish to the same link. An open page moves to the new version by itself. When a change has its pictures, add its card to the report part then, not at the end.
+3. **Update at every step:** a plan, agents starting, an agent returning, a score, a pull request opened or merged, a question for the user, the end. Edit the `run` block, add one `log` line, publish to the same link. An open page moves to the new version by itself. Fill in a card's `shots`, `calls` and `diff` as soon as they exist, not at the end.
 4. **Only what happened.** Times from the clock, scores from the grader, counts from the test output. Unknown values stay empty.
 5. **Chat stays quiet.** The page reports progress. Use chat for questions, decisions, risks, money, pictures that need a yes, and mistakes.
-6. **Keep it cheap.** Change only the `run` block and the report part, never the page's code. This is reporting, not implementing, so the main session does it. Agents never touch it. Nothing can be published while foreground agents work, so the update before they start says what is running.
+6. **Keep it cheap.** Change only the `run` block and the report part, never the page's code or its soft colours. This is reporting, not implementing, so the main session does it. Agents never touch it. Nothing can be published while foreground agents work, so the update before they start says what is running.
 7. **Sharing.** Check who can open the page before each update. No secrets, tokens or personal data on it, whoever can see it.
 8. **If publishing fails,** say so once, keep updating the local file, give its path and try again at the next step.
 
@@ -136,7 +136,7 @@ The user reads visually, so the report is built around images. Plan for them fro
 
 ## Final report (visual)
 
-The report goes on the dashboard page, between its `REPORT START` and `REPORT END` marks, at the same link. The page already has styles for it: `card`, `pair`, `shot` with `box` (placed in %), `diff` with `add` and `del`, and `badge` with `pass`, `fail` or `wait`. Escape code and other outside text. Ship the screenshots with it through the publish call's `files` map (for example `{"shots/home-before.png": "<path>"}`) and reference them by those relative paths. Keep the total under 16 MB, and shrink large PNGs first. If the host has no artifact tool, use the local file from the first step with the images beside it, and give the path (it reloads itself while the run is on). Also give a 3-line summary in chat.
+The report goes on the dashboard page, between its `REPORT START` and `REPORT END` marks, at the same link. The change cards are already on the page, drawn from `jobs`. The other sections go in as HTML, using the page's own styles: `card`, `pill` with `good`, `bad`, `warn`, `info` or `off`, `scroll` around tables, and an `id` on each `h2`. Escape code and other outside text. Ship the screenshots with it through the publish call's `files` map (for example `{"shots/home-before.png": "<path>"}`) and reference them by those relative paths. Keep the total under 16 MB, and shrink large PNGs first. If the host has no artifact tool, use the local file from the first step with the images beside it, and give the path (it reloads itself while the run is on). Also give a 3-line summary in chat.
 
 **Visual rules:**
 - **Pictures first.** Every change gets a picture. Text explains the picture; it does not replace it.
@@ -149,7 +149,7 @@ The report goes on the dashboard page, between its `REPORT START` and `REPORT EN
 **Sections:**
 1. **Status strip** — the page's header already shows the SHIP / NEEDS WORK / BLOCKED badge and test counts. Put the overall score and file count in `now`.
 2. **Summary** — what was asked, what was done, in two or three lines.
-3. **Changes** — one card per change: before/after pictures with numbered highlight boxes, the numbered callouts, the diff excerpt and its score badge.
+3. **Changes** — the cards from `jobs`, one per pull request, each complete: what it does, status, scores, before/after pictures with numbered highlight boxes, the numbered callouts and the diff excerpt.
 4. **Agents** — each agent used (role, task, one-line result) as a simple flow diagram or row of cards. There is always at least one.
 5. **Scores** — a table of each change with its rubric points and any rework rounds (before score → after score).
 6. **Files changed** — `git diff --stat` as a list of rows with green/red bars for added/removed lines.

@@ -75,7 +75,7 @@ Read in full: every `SKILL.md` except part of `statechart`, every playbook, both
 
 `/orchestrate <what you want>` runs a task as a small production line: the main session plans and reviews, up to three Sonnet agents build at once, and a separate Opus agent grades. A change needs 9 out of 10 to pass.
 
-- **Dashboard:** the page is published before the work starts and its link comes first. It lists every change with its pull request and where that stands (planned, being built, being graded, not merged yet, waiting for you, merged), its scores, what needs you, tests and a log. It becomes the final report. An open page moves to each new version. While agents run it shows clocks, and new results appear when they return.
+- **Dashboard:** the page is published before the work starts and its link comes first. Every pull request has its own card: what it does in plain words, where it stands (planned, being built, being graded, not merged yet, waiting for you, merged), its scores, and before and after pictures. The page also shows what needs you, tests and a log, in soft colours. It becomes the final report. An open page moves to each new version. While agents run it shows clocks, and new results appear when they return.
 - **Who grades:** a fresh Opus agent each round, in every mode. This is the one place an Opus agent starts without being named, because running `/orchestrate` asks for it. Expect more tokens than ordinary work.
 - **Merging:** only with your yes, at 9 or more, with tests green.
 
