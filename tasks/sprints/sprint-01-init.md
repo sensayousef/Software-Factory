@@ -126,3 +126,9 @@
 - What changed: `.claude/settings.json` (two subagent settings, one Agent hook), `scripts/agents/default-model.mjs` (new), the models block in `CLAUDE.md`, manifest and changelog, two tests, `INDEX.md`, `docs/` (decisions, template-sync)
 - Why: the user saw subagents running on Sonnet 5.5 at high effort and wants Sonnet 5.6 at medium
 - Status: script tests, validator and leak check pass; checked with live subagents on Claude Code 2.1.348 and 2.1.356. Explore and similar agents reach 5.6 only from 2.1.354
+
+### 2026-12-29 — Template 2.5.0: named Software Factory, orchestrate added with a live dashboard
+- What changed: `.claude/skills/orchestrate/` (new: `SKILL.md`, `assets/dashboard.html`), its component and catalog entry, description limit 1000 to 1150 tokens, one test, the name in `CLAUDE.md`, `INDEX.md`, `docs/`, changelog and the search message. Outside the repo: the user's personal `orchestrate`, `template-apply` and `template-updater` skills
+- Why: the user chose the name because the project now works like a production line, and wants to watch a run from its first minute instead of getting a report at the end
+- Follow-up the same day: the user asked for each pull request's progress on the page, as in an earlier long run. Read that run and took over what had changed in practice: a status per change (planned, building, grading, not merged, waiting, merged, dropped) with its pull request link, a bar of 9 instead of 8, a fresh Opus grader every round in every mode, exact 5.6 models, a quiet chat, whole-screen pictures, merging only on a yes
+- Status: script tests, validator and leak check pass. The dashboard was viewed with sample data (wide light, phone dark), and a sample was published and updated at the same link. Committed and pushed to PR 3; the GitHub repository is renamed to Software-Factory. Open: no real `/orchestrate` run has used it yet; the local folder still has its old name

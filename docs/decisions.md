@@ -69,3 +69,9 @@
 **Decision:** Set the subagent model and effort in `.claude/settings.json`, and use a small hook for the agents that ignore the model setting. The full model ID is used because the name `sonnet` means 5.5 before Claude Code 2.1.354.  
 **Alternatives:** `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (also blocks an Opus agent the user asks for, such as a grader); text only (it was not followed).  
 **Consequences:** The pinned ID must be raised by hand when a newer Sonnet is wanted.
+
+### [2026-12-29] Named Software Factory, and orchestrate joins the template
+**Context:** The project had outgrown "starter template": it feeds existing projects, takes improvements back and runs agents that build, grade and open pull requests. The skill that coordinates that work was not part of it.  
+**Decision:** The name is Software Factory. `orchestrate` ships as its own component. Its dashboard is published before the work starts, shows the state of each pull request and becomes the final report. A separate Opus agent grades in every mode and the bar is 9, not 8: that is how the skill was already being run in practice.  
+**Alternatives:** Forge and workshop names (they describe a craftsman, not a production line); renaming the scripts and components too (breaks projects that already have them); a dashboard database (live rows, but it ties the skill to one host and the page updates itself on each publish anyway).  
+**Consequences:** "Template" stays the word for what a project receives. The dashboard changes only when the main session publishes, so it stands still, apart from its clocks, while agents run.

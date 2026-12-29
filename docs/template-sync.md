@@ -1,6 +1,6 @@
-# Keeping the template and projects in step
+# Keeping Software Factory and projects in step
 
-The template improves from the projects built on it, and projects receive those improvements. Two user-level Claude skills drive this; the scripts they call live here.
+Software Factory (called the template below) improves from the projects built on it, and projects receive those improvements. Two user-level Claude skills drive this; the scripts they call live here.
 
 | Direction | Skill | Script |
 |---|---|---|
@@ -26,6 +26,7 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 | `skills` | Core skills and the pack selector |
 | `models` | Sonnet, the Opus advisor, and subagents on Sonnet 5.6 at medium effort, only where the project does not set them |
 | `pstack` | Opt-in pstack mode: the `/pstack` switch, the house rules and the model file. Additive; changes nothing until `/pstack` is typed |
+| `orchestrate` | `/orchestrate`: agents build, every change is scored, and a live dashboard page follows the run. Runs only when asked for |
 | `html-replies` | A page in place of chat tables and findings. Works without `skills`. About 2,500 tokens to load once a session, then 500 to 2,500 a page |
 
 | Status | Meaning |

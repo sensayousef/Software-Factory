@@ -1,6 +1,19 @@
-# Template changelog
+# Software Factory changelog
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
+
+## 2.5.0 — 2026-12-29
+
+**Changed**
+- The template is now called Software Factory. Component names, script paths and `.claude/template*.json` keep their names, so projects that already use it need no change.
+
+**Added**
+- The `orchestrate` component: the `/orchestrate` skill. Sonnet agents do the work and a separate Opus agent scores every change; 9 out of 10 passes.
+- A live dashboard for it. The page is published before the work starts, updated at every step, and holds the final report at the same link. Each change shows its pull request and whether it is planned, in work, not merged yet or merged. Its layout ships as `assets/dashboard.html`, so a run only edits a small block of data.
+
+**Note**
+- A personal skill named `orchestrate` in `~/.claude/skills/` wins over this one.
+- The limit for core skill descriptions went from 1000 to 1150 tokens to fit it.
 
 ## 2.4.0 — 2026-12-23
 

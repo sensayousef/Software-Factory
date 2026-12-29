@@ -77,7 +77,7 @@ export function buildCommands(catalog, packs, agents) {
     ...agentArgs(agents), '--copy', '-y',
   ]);
   // Claude Code already has the core skills in the repo; other assistants get copies of them,
-  // except the pstack component skills (pstack, pstack-bridge and deslop), which only work in Claude Code.
+  // except those with their own component (pstack, pstack-bridge, deslop and orchestrate), which only work in Claude Code.
   const others = agents.filter((a) => a !== CLAUDE);
   const core = others.length
     ? [['add', './.claude/skills', '--skill', ...catalog.core.filter((c) => !c.component).map((c) => c.name), ...agentArgs(others), '--copy', '-y']]
@@ -107,7 +107,7 @@ export function parseArgs(argv) {
 
 function search(query) {
   if (!existsSync(INDEX_PATH)) {
-    console.log('The search index is only in the starter template. Run this search there.');
+    console.log('The search index is only in the Software Factory repository. Run this search there.');
     return;
   }
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);

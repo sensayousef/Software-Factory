@@ -1,4 +1,4 @@
-# Project Index
+# Software Factory Index
 
 > **Canonical map of every important file in the repo.**
 > Auto-loaded reference for the assistant — look here first instead of guessing or searching.
@@ -21,6 +21,7 @@
 | Sprint-log hook scripts | `scripts/sprint-log/` |
 | Switch to pstack mode | `.claude/skills/pstack/SKILL.md` |
 | pstack mode house rules, model per role | `.claude/skills/pstack-bridge/SKILL.md`, `.claude/skills/pstack-bridge/models.md` |
+| Run a task with agents, scores and a live dashboard | `.claude/skills/orchestrate/SKILL.md` |
 | Skills: what's installed, packs, audit | `docs/skills.md`, `skills/catalog.json` |
 | Install or search skills | `scripts/skills/select.mjs` |
 | Apply the template to a project, or harvest improvements | `docs/template-sync.md` |
@@ -127,6 +128,7 @@
 | `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `frontend-design`, `caveman`, `answer-me-with-html`. |
 | `skills/pstack/SKILL.md` | The `/pstack` switch (opt-in, changes no files): turns pstack mode on for one session, `/pstack off` returns. |
 | `skills/pstack-bridge/` | House rules for pstack mode, opened only by `/pstack`: `SKILL.md`, `models.md` (model per pstack role), `scripts/locate.mjs` (finds the installed plugin), `scripts/require-model.mjs` (refuses a pstack agent started without a model). |
+| `skills/orchestrate/` | The `/orchestrate` skill: `SKILL.md` (rules) and `assets/dashboard.html` (the live dashboard and report page). |
 | `skills/deslop/` | `deslop` skill: removes AI-generated code slop (`SKILL.md`, `LICENSE`). |
 | `skills/answer-me-with-html/references/` | Read only when needed: `settings.md`, `codebase.md`, `video.md` (upstream's files, unchanged). |
 

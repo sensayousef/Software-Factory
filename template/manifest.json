@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -33,6 +33,11 @@
         ]
       },
       "blocks": ["pstack"]
+    },
+    "orchestrate": {
+      "description": "/orchestrate: Sonnet agents do the work, every change is scored, and a live dashboard page follows the run from the start. Costs more tokens than ordinary work; runs when asked for",
+      "units": [".claude/skills/orchestrate"],
+      "lines": { ".gitattributes": [".claude/skills/orchestrate/** -text"] }
     },
     "lessons": {
       "description": "Rules learned across projects",

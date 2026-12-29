@@ -281,6 +281,21 @@ test('every component except pstack plans nothing from pstack mode', (t) => {
   assert.doesNotMatch(previewOf(target, DEFAULT_COMPONENTS.join(',')), /pstack/i);
 });
 
+test('the orchestrate component ships the skill with a dashboard whose starting data is readable', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['orchestrate'] });
+  const page = read(target, '.claude/skills/orchestrate/assets/dashboard.html');
+  const run = JSON.parse(page.match(/id="run">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(run.state, 'PLANNING');
+  assert.deepEqual(run.jobs, []);
+  assert.match(page, /REPORT START[\s\S]*REPORT END/);
+  const table = read(target, '.claude/skills/orchestrate/SKILL.md').match(/\| `stage` \| Means \|[\s\S]*?\n\n/)[0];
+  const documented = table.split('\n').slice(2).flatMap((line) => [...line.split('|')[1]?.matchAll(/`(\w+)`/g) || []].map((m) => m[1]));
+  const drawn = [...page.match(/const STAGE = \{([\s\S]*?)\n  \};/)[1].matchAll(/(\w+): \[/g)].map((m) => m[1]);
+  assert.deepEqual(documented.sort(), drawn.sort(), 'the page draws every stage the skill names');
+  assert.match(read(target, '.claude/skills/orchestrate/SKILL.md'), /assets\/dashboard\.html/);
+});
+
 test('the models component sets the subagent model and effort and ships the hook with its script', (t) => {
   const target = repo(t, { '.claude/settings.json': JSON.stringify({ model: 'opus', env: { MINE: '1' } }) });
   apply({ target, components: ['models'] });

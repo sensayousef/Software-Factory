@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory run</title>
+<meta name="claude:search" content="Live dashboard and final report for one engineering run. Shows the goal, what is happening now, every job with its stage, agent and score, test results and a log. The finished report appears lower on the same page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f2f4f5);--soft:light-dark(#59636c,#a4afb8);--line:light-dark(#d5dade,#333c44);--panel:light-dark(#f3f5f6,#1a2026);--slab:#ffd84a;
+--ok:light-dark(#137a3f,#5fd08f);--bad:light-dark(#b9261c,#ff8a7f);--warn:light-dark(#a04a00,#ffae5c);--info:light-dark(#1459b8,#83b6ff);--okbg:light-dark(#e2f5e9,#143222);--badbg:light-dark(#fde8e6,#3d1b18);--infobg:light-dark(#e3eefc,#172c48);--warnbg:light-dark(#fff0de,#3b2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header,main{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header>*,main>*{max-width:1240px;margin-inline:auto}
+header{background:var(--slab);color:#101418}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;margin:12px auto;overflow-wrap:anywhere}
+h2{font-size:24px;line-height:1.2;margin:40px auto 12px}h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}img{max-width:100%;display:block}
+code,pre{font:14px/1.5 ui-monospace,Consolas,monospace}code{overflow-wrap:anywhere}pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+#state{display:inline-block;background:#101418;color:#fff;font-weight:800;padding:4px 14px;border-radius:4px}
+#now{font-size:19px;font-weight:600;max-width:70ch}
+#bar{height:14px;background:#0002;margin-block:18px 8px;overflow:hidden}#bar i{display:block;height:100%;background:#101418}
+#figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:20px}#figs b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+#ask{background:var(--warnbg);border:2px solid var(--warn);padding:16px 20px}#ask ul{margin:6px 0 0;padding-inline-start:20px}
+.job{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 84px;gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.job strong,.job small{display:block}.job small,#log time,.quiet{color:var(--soft);font-size:14px}
+.stages{display:flex;gap:4px}.stages span{flex:1;font-size:13px;padding-top:6px;border-top:6px solid var(--line);color:var(--soft)}
+.stages .done{border-color:var(--ok);color:var(--ink)}.stages .on{border-color:var(--info);color:var(--ink);font-weight:800}
+.stages .wait{border-color:var(--warn)}
+.job a{color:inherit;font-weight:800}.job .badge{font-size:14px;margin:4px 8px 4px 0}
+.score small{display:block;font-size:14px;line-height:1.2;color:var(--soft)}.score{justify-self:end;font-size:24px;font-weight:800;text-align:end}.good{color:var(--ok)}.low{color:var(--bad)}
+#log{list-style:none;padding:0;margin-block:0}#log li{display:flex;gap:16px;padding:6px 0}#log time{flex:none;width:64px}
+/* Ready for the final report: see "Final report" in SKILL.md */
+.card{background:var(--panel);padding:20px;margin-bottom:20px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}figure{margin:0}figcaption{font-weight:800;margin-bottom:6px}
+.shot{position:relative}.box{position:absolute;border:3px solid #e8590c;border-radius:4px}.box b{position:absolute;top:-14px;left:-14px;width:26px;height:26px;border-radius:50%;background:#e8590c;color:#fff;text-align:center;font-size:14px;line-height:26px}
+.diff{background:var(--bg);padding:10px 0;margin:12px 0}.diff span{display:block;padding:0 12px;white-space:pre}.add{background:var(--okbg)}.del{background:var(--badbg)}
+.badge{display:inline-block;padding:2px 10px;font-weight:800;border-radius:4px}.badge.pass{background:var(--okbg);color:var(--ok)}.badge.fail{background:var(--badbg);color:var(--bad)}.badge.wait{background:var(--warnbg);color:var(--warn)}.badge.now{background:var(--infobg);color:var(--info)}.badge.plain{background:var(--panel);color:var(--soft)}
+@media(max-width:640px){.job{grid-template-columns:minmax(0,1fr) 64px}.job .track{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<header>
+  <div><span id="state"></span></div>
+  <h1 id="goal"></h1>
+  <p id="now"></p>
+  <div id="bar"><i></i></div>
+  <div id="figs"></div>
+</header>
+<main>
+  <section id="ask" hidden><h3>Waiting for you</h3><ul></ul></section>
+  <div id="jobs"></div>
+
+  <!-- REPORT START: empty until the run ends, then the final report goes here -->
+  <!-- REPORT END -->
+
+  <h2>Log</h2>
+  <ol id="log"></ol>
+</main>
+
+<!-- The run. Edit only this block during the work. Write < as \u003c inside the text.
+  state: PLANNING, BUILDING, GRADING, WAITING FOR YOU, SHIP, NEEDS WORK or BLOCKED
+  started, updated, ended, since, at: ISO time with offset
+  job: { name, stage, agent, since, scores, pr, url, note }
+  job.stage: planned, building, grading, rework, open, waiting, merged, done, blocked or dropped
+  job.pr: the pull request number, job.url: its link
+  job.scores: every score in order, so rework shows as 7 then 9 -->
+<script type="application/json" id="run">
+{
+  "goal": "The request in one line",
+  "state": "PLANNING",
+  "now": "Reading the project and splitting the work into jobs.",
+  "started": "",
+  "updated": "",
+  "ended": "",
+  "needsYou": [],
+  "tests": null,
+  "jobs": [],
+  "log": []
+}
+</script>
+<script>
+{
+  const run = JSON.parse(document.getElementById('run').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const clock = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const span = (from, to) => {
+    const m = Math.max(0, Math.floor(((to ? new Date(to) : new Date()) - new Date(from)) / 60000));
+    return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  };
+  const STEPS = ['Planned', 'Build', 'Grade', 'Ready', 'Merged'];
+  // Stage: [label, colour, step it is on]. Steps before it are finished.
+  const STAGE = {
+    planned: ['Planned', 'plain', 0], building: ['Being built', 'now', 1], rework: ['Sent back, being fixed', 'wait', 1],
+    grading: ['Being graded', 'now', 2], open: ['Not merged yet', 'wait', 3], waiting: ['Waiting for you', 'wait', 3],
+    merged: ['Merged', 'pass', 5], done: ['Done, no pull request', 'pass', 5], blocked: ['Blocked', 'fail', -1], dropped: ['Dropped', 'plain', -1],
+  };
+  const PASS = 9;
+  const jobs = run.jobs || [];
+  const is = (...stages) => jobs.filter((j) => stages.includes(j.stage));
+  const finished = is('merged', 'done').length;
+  const wanted = jobs.length - is('dropped').length;
+
+  $('state').textContent = run.state;
+  $('goal').textContent = run.goal;
+  $('now').textContent = run.now;
+  $('bar').firstElementChild.style.width = `${wanted ? (finished / wanted) * 100 : 0}%`;
+  $('ask').hidden = !(run.needsYou || []).length;
+  $('ask').querySelector('ul').innerHTML = (run.needsYou || []).map((t) => `<li>${esc(t)}</li>`).join('');
+
+  const steps = (job) => {
+    const [, colour, at] = STAGE[job.stage] || STAGE.planned;
+    if (at < 0) return ''; // blocked and dropped jobs are on no step
+    return `<div class="stages">${STEPS.map((name, i) => `<span class="${i < at ? 'done' : i === at ? `on ${colour}` : ''}">${name}</span>`).join('')}</div>`;
+  };
+  // Only web links: a pull request address comes from outside this page.
+  const pull = (job) => job.pr ? (/^https:\/\//.test(job.url || '') ? `<a href="${esc(job.url)}">PR #${esc(job.pr)}</a>` : `<b>PR #${esc(job.pr)}</b>`) : '';
+  const score = (job) => {
+    const all = job.scores || [];
+    if (!all.length) return '';
+    const last = all[all.length - 1];
+    const before = all.length > 1 ? `<small>was ${all.slice(0, -1).map(esc).join(', ')}</small>` : '';
+    return `<span class="${last >= PASS ? 'good' : 'low'}">${esc(last)}</span>${before}`;
+  };
+
+  const draw = () => {
+    const figs = [
+      [`${finished} of ${wanted}`, is('done').length ? 'changes finished' : 'changes merged'],
+      is('open', 'waiting').length && [is('open', 'waiting').length, 'ready, not merged'],
+      run.tests && [run.tests.failed ? `${run.tests.failed} failing` : `${run.tests.passed}`, run.tests.failed ? `tests, ${run.tests.passed} pass` : 'tests pass'],
+      run.started && [span(run.started, run.ended), run.ended ? 'total time' : 'so far'],
+      run.updated && [clock(run.updated), run.ended ? 'finished' : `last update, ${span(run.updated)} ago`],
+    ].filter(Boolean);
+    $('figs').innerHTML = figs.map(([n, label]) => `<div><b>${esc(n)}</b>${esc(label)}</div>`).join('');
+    const row = (j) => {
+      const [label, colour] = STAGE[j.stage] || STAGE.planned;
+      const running = ['building', 'grading', 'rework'].includes(j.stage) && j.since && !run.ended;
+      const detail = [j.agent, running && `running ${span(j.since)}`, j.note].filter(Boolean).map(esc).join(' · ');
+      return `<div class="job"><div><strong>${esc(j.name)}</strong><span class="badge ${colour}">${label}</span>${pull(j)}<small>${detail}</small></div><div class="track">${steps(j)}</div><div class="score">${score(j)}</div></div>`;
+    };
+    const group = (title, list) => list.length ? `<h2>${title} (${list.length})</h2>${list.map(row).join('')}` : '';
+    $('jobs').innerHTML = [
+      group('Not merged yet', is('waiting', 'open', 'blocked', 'grading', 'rework', 'building')),
+      group('Planned', is('planned')),
+      group('Merged', is('merged').reverse()),
+      group('Done', is('done').reverse()),
+      group('Dropped', is('dropped')),
+    ].join('') || '<h2>Changes</h2><p class="quiet">They appear here once the plan is ready.</p>';
+  };
+  draw();
+  if (!run.ended) setInterval(draw, 30000);
+  $('log').innerHTML = [...(run.log || [])].reverse().map((e) => `<li><time>${esc(clock(e.at))}</time><span>${esc(e.text)}</span></li>`).join('') || '<li class="quiet">Nothing yet.</li>';
+  // A published page reloads by itself on each update. A local file has to be told to.
+  if (location.protocol === 'file:' && !run.ended) setTimeout(() => location.reload(), 15000);
+}
+</script>
+</body>
+</html>
