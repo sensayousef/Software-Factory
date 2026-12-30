@@ -1,4 +1,4 @@
-# Project Index
+# Software Factory Index
 
 > **Canonical map of every important file in the repo.**
 > Auto-loaded reference for the assistant — look here first instead of guessing or searching.
@@ -14,11 +14,14 @@
 | Cross-tool assistant rules / Read Aloud | `AGENTS.md` (root) |
 | Current project state (stage, sprint, stack) | `.context/current.md` |
 | Active sprint + goal | `tasks/active.md` → `tasks/sprints/sprint-NN-*.md` |
-| AI self-correction lessons | `tasks/lessons.md` → `## Active` |
+| AI self-correction lessons | `tasks/lessons.md` (new ones and titles), older text in `tasks/archive/lessons-*.md` |
 | Tech stack / folder structure / patterns | `docs/architecture.md` |
 | Architectural decision history (ADR) | `docs/decisions.md` |
 | Docs-only routing | `docs/INDEX.md` |
 | Sprint-log hook scripts | `scripts/sprint-log/` |
+| Switch to pstack mode | `.claude/skills/pstack/SKILL.md` |
+| pstack mode house rules, model per role | `.claude/skills/pstack-bridge/SKILL.md`, `.claude/skills/pstack-bridge/models.md` |
+| Run a task with agents, scores and a live dashboard | `.claude/skills/orchestrate/SKILL.md` |
 | Skills: what's installed, packs, audit | `docs/skills.md`, `skills/catalog.json` |
 | Install or search skills | `scripts/skills/select.mjs` |
 | Apply the template to a project, or harvest improvements | `docs/template-sync.md` |
@@ -33,8 +36,8 @@
 
 | File | What's inside |
 |---|---|
-| `CLAUDE.md` | Auto-loaded session rules: session-start sequence, lookup rule, workflow, sprint-log rule, folder ownership, code rules, testing protocol, Read Aloud. |
-| `AGENTS.md` | Cross-tool instructions for any AI coding assistant (Codex, Cursor, Aider, etc.). Defers to `CLAUDE.md`; carries the Read Aloud rule. |
+| `CLAUDE.md` | Short project rules, auto-loaded: checks, where to look, project gotchas, sprint log, testing, lessons, Read Aloud. |
+| `AGENTS.md` | Points other AI tools to `CLAUDE.md` and adds what only they need. |
 | `INDEX.md` | This file. Master TOC. |
 | `.env.example` | Documented template for every env var the app needs. No real values ever — copy to `.env` (gitignored). |
 | `.gitignore` | Version-control exclusions (multi-stack: Node, Python, Java/Kotlin, Dart, Rust) + `.claude/sprint-sessions/`. |
@@ -55,7 +58,7 @@
 | File | What's inside |
 |---|---|
 | `active.md` | Routing table — which sprint files are running. **Read after `current.md`.** |
-| `lessons.md` | AI self-improvement lessons. `## Active` (enforce now) + `## Internalized` (graduated). |
+| `lessons.md` | Lessons to search when something breaks. New ones go under `## Active`; older ones move to `archive/lessons-<date>.md` and leave their title. |
 | `sprints/sprint-01-init.md` | Initial scaffold sprint. Sprint files carry a `## Session Log` (hook-enforced — see `CLAUDE.md`). |
 | `archive/` | Closed sprints (audit trail). Empty until the first sprint closes. |
 
@@ -82,6 +85,7 @@
 | `sprint-log/check-sprint-log.mjs` | Stop hook — blocks session end if source code was edited but no sprint file was updated. |
 | `sprint-log/session-state.mjs` | Project settings from `.claude/template.json`, and one record file per edit so parallel edits are never lost. |
 | `sprint-log/sprint-log.selftest.mjs` | Hook tests: `node --test scripts/sprint-log/sprint-log.selftest.mjs`. |
+| `agents/default-model.mjs` | Agent hook: starts agents that ignore the subagent model setting on Sonnet, unless the call names a model. |
 | `template/apply.mjs` | Previews and applies the template to one project without overwriting its work. |
 | `template/scan.mjs` | Read-only scan of projects for improvements, with a decision record kept outside the repo. |
 | `template/rotate-logs.mjs` | Moves old Session Log entries of a project into `tasks/logs/`, byte for byte, preview first. |
@@ -120,9 +124,13 @@
 
 | File | What's inside |
 |---|---|
-| `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks. |
-| `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `ui-design`, `caveman`, `answer-me-with-html`. |
-| `skills/answer-me-with-html/references/` | Read only when needed: `hosts.md` (non-Claude-Code hosts, missing Node), `writing.md` (change markers, images, writing rules), `settings.md`, `codebase.md`, `video.md`. |
+| `settings.json` | Sonnet main model + Opus advisor, subagents on Sonnet 5.6 at medium effort, permission allowlist, update check off for HTML pages, sprint-log hooks, the pstack plugin pin, the two Agent model hooks. |
+| `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `frontend-design`, `caveman`, `answer-me-with-html`. |
+| `skills/pstack/SKILL.md` | The `/pstack` switch (opt-in, changes no files): turns pstack mode on for one session, `/pstack off` returns. |
+| `skills/pstack-bridge/` | House rules for pstack mode, opened only by `/pstack`: `SKILL.md`, `models.md` (model per pstack role), `scripts/locate.mjs` (finds the installed plugin), `scripts/require-model.mjs` (refuses a pstack agent started without a model). |
+| `skills/orchestrate/` | The `/orchestrate` skill: `SKILL.md` (rules) and `assets/dashboard.html` (the live dashboard and report page). |
+| `skills/deslop/` | `deslop` skill: removes AI-generated code slop (`SKILL.md`, `LICENSE`). |
+| `skills/answer-me-with-html/references/` | Read only when needed: `settings.md`, `codebase.md`, `video.md` (upstream's files, unchanged). |
 
 ---
 

@@ -1,6 +1,6 @@
 # Active Sprints
 
-> Claude reads this on session start to know which sprint files to load.
+> Which sprints are running. Read the part of a sprint file the task needs, not all of it.
 > One line per active sprint. Remove a line when the sprint is complete.
 
 | Sprint | File | Goal |

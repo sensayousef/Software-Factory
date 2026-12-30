@@ -8,7 +8,7 @@
 import { lstatSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, git, hash, headings, isDirty, lf, loadManifest, markedBlock, readText, section, versions, walk, wrap } from './lib.mjs';
+import { ROOT, blockHeadings, findBlock, git, hash, headings, isDirty, lf, loadManifest, markedBlock, readText, section, versions, walk, wrap } from './lib.mjs';
 
 const LOCK = '.claude/template-lock.json';
 const SETTINGS = '.claude/settings.json';
@@ -93,14 +93,14 @@ function blockItem(ctx, component, id) {
   const key = `block:${id}`;
   const content = templateBlock(ctx, id);
   const heading = content.split('\n')[0];
+  const known = blockHeadings(ctx.templateRoot, CLAUDE, id);
   const mine = readText(join(ctx.target, CLAUDE));
   const marked = mine === null ? null : markedBlock(mine, id);
-  const loose = mine === null || marked ? null : section(mine, heading);
-  const present = marked || loose;
+  const present = mine === null ? null : findBlock(mine, id, known);
   let status = 'add';
   let note = present ? '' : 'new section: check the project has no equivalent under another name';
   if (present) {
-    const past = versions(ctx.templateRoot, CLAUDE).flatMap((v) => [markedBlock(v, id)?.content, section(v, heading)?.content]).filter(Boolean);
+    const past = versions(ctx.templateRoot, CLAUDE).flatMap((v) => [markedBlock(v, id)?.content, ...known.map((h) => section(v, h)?.content)]).filter(Boolean);
     const untouched = ctx.lock.blocks?.[id] === hash(present.content) || past.some((v) => hash(v) === hash(present.content));
     if (marked && hash(marked.content) === hash(content)) status = 'current';
     else status = untouched ? 'update' : 'conflict';
@@ -223,7 +223,7 @@ function writeBlocks(ctx, items) {
   const original = readText(join(ctx.target, CLAUDE));
   const next = items.reduce((text, { id }) => {
     const content = templateBlock(ctx, id);
-    const found = markedBlock(text, id) || section(text, content.split('\n')[0]);
+    const found = findBlock(text, id, blockHeadings(ctx.templateRoot, CLAUDE, id));
     if (!found) return `${text.replace(/\n*$/, '')}\n\n${wrap(id, content)}\n`;
     const lines = text.split('\n');
     return [...lines.slice(0, found.start), wrap(id, content), ...lines.slice(found.end)].join('\n');

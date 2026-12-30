@@ -68,10 +68,8 @@ function findings(templateRoot, project) {
     const ours = new Set(headings(template));
     for (const heading of headings(mine)) {
       const content = section(mine, heading).content;
-      if (!ours.has(heading)) add('section', heading.slice(3), content, 'CLAUDE.md', cut(content));
-      else if (!versions(templateRoot, 'CLAUDE.md').some((v) => section(v, heading)?.content === content)) {
-        add('changed-section', heading.slice(3), content, 'CLAUDE.md', cut(content));
-      }
+      if (versions(templateRoot, 'CLAUDE.md').some((v) => section(v, heading)?.content === content)) continue;
+      add(ours.has(heading) ? 'changed-section' : 'section', heading.slice(3), content, 'CLAUDE.md', cut(content));
     }
   }
 

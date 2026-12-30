@@ -1,22 +1,11 @@
 # AGENTS.md
 
-Cross-tool instructions for any AI coding assistant working in this repo (Claude Code, Codex, Cursor, Aider, Copilot, etc.).
+For any AI coding assistant working in this repo. Read [CLAUDE.md](CLAUDE.md): it holds the rules for every assistant, not only Claude. This file adds only what other tools need.
 
-For the full project rules — session start, sprint workflow, folder ownership, code rules, testing protocol — see [CLAUDE.md](CLAUDE.md). Everything in CLAUDE.md applies to every assistant, not just Claude.
+- **Sprint log:** Claude Code's hooks check it. Other tools add the entry by hand.
+- **Skills** are in `.claude/skills/` (setup: [docs/skills.md](docs/skills.md)). `node scripts/skills/select.mjs --agent codex,cursor --install` copies them to the folder those tools read.
+- **Models:** the Sonnet and Opus settings apply to Claude Code only.
+- **pstack mode** is optional and uses more tokens. In Claude Code, type `/pstack`. In Cursor, run `/add-plugin pstack`, then `/setup-pstack`; that installs the current version, not the reviewed commit. Others, such as Codex, follow the house rules in [the bridge skill](.claude/skills/pstack-bridge/SKILL.md).
 
-Also read [docs/shared-lessons.md](docs/shared-lessons.md) at session start.
-
-## Skills and replies
-
-Skills are in `.claude/skills/` (catalog and setup: [docs/skills.md](docs/skills.md)). For assistants other than Claude Code, `node scripts/skills/select.mjs --agent codex,cursor --install` copies them to the folder those tools read. The Sonnet main model and Opus advisor settings apply to Claude Code only.
-
-The "Reply Format" section of [CLAUDE.md](CLAUDE.md#reply-format-overrides-any-skills-own-rule-about-how-a-reply-ends) applies to every assistant that has the `answer-me-with-html` skill: a page only for tables, diagrams, findings, comparisons and plans with choices; then one chat line, the page link, and the full Read Aloud last.
-
-## Read Aloud Report (mandatory — coding assistants only)
-
-End **every** coding-assistant response to the user — questions, plans, confirmations, status updates and finished work alike — with a final section headed exactly `## 🔊 Read Aloud`. The user consumes this through a text-to-speech tool, so it must be written for the ear:
-
-- **Plain spoken prose only.** No bullets, no markdown symbols, no code blocks, no backticks, no emoji inside the spoken text, no raw file paths.
-- **Spell things out for speech**: say "the App dot tsx file" not `App.tsx`, "sprint seven" not `sprint-07`.
-- **Cumulative and self-contained**: cover what was asked, what changed and why, what was verified, and what's still open — understandable without seeing the rest of the response.
-- Place it last, after all other output. **No exemptions**: a reply that only asks a question or presents a plan still gets one.
+## Read Aloud
+End every reply to the user, questions and plans included, with a section headed exactly `## 🔊 Read Aloud`. It goes into a text-to-speech tool, so write plain spoken prose: no bullets, symbols, code, emoji or file paths, and names the way you would say them ("the App dot tsx file", "sprint seven"). It stands on its own: what was asked, what changed and why, what was checked, what is still open.

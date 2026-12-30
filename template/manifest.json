@@ -1,5 +1,5 @@
 {
-  "version": "2.1.1",
+  "version": "2.5.0",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -15,13 +15,37 @@
       "lines": { ".gitignore": [".claude/sprint-sessions/"] },
       "blocks": ["sprint-log"]
     },
+    "pstack": {
+      "description": "An opt-in pstack mode: adds nothing to default sessions and is switched on by typing /pstack (loads the house rules once, then more tokens per task). Takes the plugin pin and a hook that refuses an agent started without a model",
+      "units": [".claude/skills/pstack", ".claude/skills/pstack-bridge", ".claude/skills/deslop"],
+      "hooks": true,
+      "settings": [
+        "extraKnownMarketplaces.cursor-plugins.source.source",
+        "extraKnownMarketplaces.cursor-plugins.source.repo",
+        "extraKnownMarketplaces.cursor-plugins.source.ref",
+        "enabledPlugins.pstack@cursor-plugins"
+      ],
+      "lines": {
+        ".gitattributes": [
+          ".claude/skills/pstack/** -text",
+          ".claude/skills/pstack-bridge/** -text",
+          ".claude/skills/deslop/** -text"
+        ]
+      },
+      "blocks": ["pstack"]
+    },
+    "orchestrate": {
+      "description": "/orchestrate: Sonnet agents do the work, every change is scored, and a live dashboard page follows the run from the start. Costs more tokens than ordinary work; runs when asked for",
+      "units": [".claude/skills/orchestrate"],
+      "lines": { ".gitattributes": [".claude/skills/orchestrate/** -text"] }
+    },
     "lessons": {
       "description": "Rules learned across projects",
       "units": ["docs/shared-lessons.md"],
       "blocks": ["shared-lessons"]
     },
     "rules": {
-      "description": "Testing protocol and Read Aloud rules",
+      "description": "Testing and Read Aloud rules",
       "blocks": ["testing-protocol", "read-aloud"]
     },
     "skills": {
@@ -34,7 +58,7 @@
         ".claude/skills/verification-before-completion",
         ".claude/skills/research",
         ".claude/skills/security-and-hardening",
-        ".claude/skills/ui-design",
+        ".claude/skills/frontend-design",
         ".claude/skills/caveman",
         ".claude/skills/answer-me-with-html",
         ["scripts/skills/lib.mjs", "scripts/skills/select.mjs", "scripts/skills/validate.mjs", "skills/catalog.json"],
@@ -50,7 +74,7 @@
           ".claude/skills/verification-before-completion/** -text",
           ".claude/skills/research/** -text",
           ".claude/skills/security-and-hardening/** -text",
-          ".claude/skills/ui-design/** -text",
+          ".claude/skills/frontend-design/** -text",
           ".claude/skills/caveman/** -text",
           ".claude/skills/answer-me-with-html/** -text"
         ]
@@ -58,12 +82,14 @@
       "blocks": ["skills"]
     },
     "models": {
-      "description": "Sonnet main model with an Opus advisor (only where the project sets neither)",
-      "settings": ["model", "advisorModel"],
+      "description": "Sonnet main model with an Opus advisor, and subagents on Sonnet 5.6 at medium effort (only where the project does not set them)",
+      "units": ["scripts/agents/default-model.mjs"],
+      "hooks": true,
+      "settings": ["model", "advisorModel", "env.CLAUDE_CODE_SUBAGENT_MODEL", "env.CLAUDE_CODE_SUBAGENT_EFFORT"],
       "blocks": ["models"]
     },
     "html-replies": {
-      "description": "A one-page visual answer in place of chat tables and findings (about 2,500 tokens to load once a session, then 500 to 2,500 a page)",
+      "description": "A one-page visual answer in place of chat tables and findings (about 7,500 tokens to load once a session, then 500 to 2,500 a page)",
       "units": [".claude/skills/answer-me-with-html"],
       "settings": ["env.AM_NO_UPDATE_CHECK"],
       "lines": { ".gitattributes": [".claude/skills/answer-me-with-html/** -text"] },

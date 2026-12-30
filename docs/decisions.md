@@ -43,3 +43,35 @@
 **Decision:** A tool moves all but the newest three dated entries to `tasks/logs/`, leaving a link. Sprint files stay open until the user closes them.  
 **Alternatives:** Ask sessions to read only the last entries (files stay huge and the rule stays unfollowable); close sprints early (only the user may).  
 **Consequences:** History is one link away instead of loaded every session. Open notes buried in old entries must be carried forward by whoever runs the trim.
+
+### [2026-12-17] One template, two modes: 2.1.1 by default, pstack on request
+**Context:** pstack as the always-on way of working was merged, then reverted, because it cost more tokens for ordinary work. The user wants the earlier behavior by default and pstack for high-level or verification-heavy work.  
+**Decision:** pstack is a session switch: `/pstack` turns it on for one session, `/pstack off` returns. It loads nothing by default and the five overlapping skills (ponytail, caveman, tdd, systematic-debugging, verification-before-completion) stay. Nothing pstack-related goes in `.claude/rules` or a SessionStart hook.  
+**Alternatives:** A separate branch or template (two things to maintain, and they drift); a settings flag (needs a file edit and a restart); always-on (the cost that led to the revert).  
+**Consequences:** The plugin stays enabled, so its agents and hidden skills add a small listing cost. Pstack mode relies on the assistant following the suspended-rules list in the switch skill, not on enforcement. Projects that received template 3.0.0 need a hand cleanup.
+
+### [2026-12-18] The page skill is upstream's, unchanged
+**Context:** The 2026-12-05 decision cut `SKILL.md` to a core and moved detail to `references/hosts.md` and `writing.md`. The user found the result did not behave like the skill they had set up from the upstream repository, and asked for it exactly as published.
+**Decision:** `.claude/skills/answer-me-with-html/` is byte-identical to upstream at the pinned commit (`dd02b7a`). Nothing is trimmed or added. The `CLAUDE.md` Reply Format section is unchanged.
+**Alternatives:** Move to upstream's newest release (an unaudited rewrite of `am.mjs`); keep the trimmed copy.
+**Consequences:** About 7.4k tokens load once a session when the skill runs. `hosts.md` and `writing.md` are gone; `am.mjs` keeps its pinned hash.
+
+**Also 2026-12-18:** `caveman`, `security-and-hardening` and the frontend skill are upstream's files too (the frontend skill keeps the name `frontend-design`). The user's rule: a requested skill ships whole and unchanged. `systematic-debugging` and `tdd` still carry small edits (renamed sibling references, one removed pointer) and are listed for the user to decide.
+
+### [2026-12-23] Short instructions, searched lessons, checks that run until they pass
+**Context:** Newer models need fewer rules. Long always-loaded files slow a session down and are followed less well, and a session-start reading list had grown past what is useful. The testing rule also stopped the assistant from re-running a check on its own fix.  
+**Decision:** `CLAUDE.md` keeps only what cannot be found by reading the repo. Lessons and retired rules are archived whole and searched on demand. Rules that must always hold stay in hooks (the sprint log).  
+**Alternatives:** Keep the long file (the cost above); delete old rules and lessons (the same mistakes get relearned); move everything to skills (they still need a pointer).  
+**Consequences:** A lesson helps only if the assistant searches for it, which the Lessons section asks for. Section headings changed, so the apply script now matches old headings too.
+
+### [2026-12-23] Subagents on Sonnet 5.6 at medium effort, by setting
+**Context:** The rule was only text in `CLAUDE.md`. In practice subagents ran on Sonnet 5.5 at the session's high effort.  
+**Decision:** Set the subagent model and effort in `.claude/settings.json`, and use a small hook for the agents that ignore the model setting. The full model ID is used because the name `sonnet` means 5.5 before Claude Code 2.1.354.  
+**Alternatives:** `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` (also blocks an Opus agent the user asks for, such as a grader); text only (it was not followed).  
+**Consequences:** The pinned ID must be raised by hand when a newer Sonnet is wanted.
+
+### [2026-12-29] Named Software Factory, and orchestrate joins the template
+**Context:** The project had outgrown "starter template": it feeds existing projects, takes improvements back and runs agents that build, grade and open pull requests. The skill that coordinates that work was not part of it.  
+**Decision:** The name is Software Factory. `orchestrate` ships as its own component. Its dashboard is published before the work starts, shows the state of each pull request and becomes the final report. A separate Opus agent grades in every mode and the bar is 9, not 8: that is how the skill was already being run in practice.  
+**Alternatives:** Forge and workshop names (they describe a craftsman, not a production line); renaming the scripts and components too (breaks projects that already have them); a dashboard database (live rows, but it ties the skill to one host and the page updates itself on each publish anyway).  
+**Consequences:** "Template" stays the word for what a project receives. The dashboard changes only when the main session publishes, so it stands still, apart from its clocks, while agents run.

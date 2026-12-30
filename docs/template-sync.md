@@ -1,6 +1,6 @@
-# Keeping the template and projects in step
+# Keeping Software Factory and projects in step
 
-The template improves from the projects built on it, and projects receive those improvements. Two user-level Claude skills drive this; the scripts they call live here.
+Software Factory (called the template below) improves from the projects built on it, and projects receive those improvements. Two user-level Claude skills drive this; the scripts they call live here.
 
 | Direction | Skill | Script |
 |---|---|---|
@@ -24,7 +24,9 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 | `lessons` | `docs/shared-lessons.md` |
 | `rules` | Testing protocol and Read Aloud sections |
 | `skills` | Core skills and the pack selector |
-| `models` | Sonnet and Opus advisor, only where the project sets neither |
+| `models` | Sonnet, the Opus advisor, and subagents on Sonnet 5.6 at medium effort, only where the project does not set them |
+| `pstack` | Opt-in pstack mode: the `/pstack` switch, the house rules and the model file. Additive; changes nothing until `/pstack` is typed |
+| `orchestrate` | `/orchestrate`: agents build, every change is scored, and a live dashboard page follows the run. Runs only when asked for |
 | `html-replies` | A page in place of chat tables and findings. Works without `skills`. About 2,500 tokens to load once a session, then 500 to 2,500 a page |
 
 | Status | Meaning |
@@ -37,6 +39,8 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 It never commits, stashes or deletes, never replaces a setting or a hook, and only works on the root of a git repository.
 
 `--skip` takes any key the preview prints, for example `lines:.gitattributes` or `setting:model`.
+
+**Branches.** Files land on the branch that is checked out when `--write` runs. Skills load from the checked-out branch, so a skill such as `/pstack` is missing on any other branch until the commit that added it is merged or cherry-picked there. If `/pstack` does not show in a project's menu, run `git ls-tree -r --name-only HEAD | grep skills/pstack/SKILL.md`; no output means the branch you are on does not have it.
 
 One exception to "never overwrite a change": a hook script that differs only in its list of code folders and its comment lines is updated, and the folders move to `.claude/template.json`.
 
@@ -52,6 +56,7 @@ Reads each project without changing it and lists what is new since the last deci
 
 - Template-owned files are listed in `template/manifest.json`.
 - Template-owned `CLAUDE.md` text sits between markers. Everything outside them belongs to the project.
+- A section the template renamed is recognised under its old headings, taken from this repository's git history. A shallow clone does not have them.
 - Per-project values go in `.claude/template.json`, never into a shared script.
 
 ## Trim sprint logs

@@ -71,6 +71,22 @@ export function markedBlock(text, id) {
   return { start, end: end + 1, content: lines.slice(start + 1, end).join('\n') };
 }
 
+// Every heading a template block has had, newest first, so a renamed section is still recognised.
+export const blockHeadings = (root, path, id) => [...new Set(
+  versions(root, path).map((v) => markedBlock(v, id)?.content.split('\n')[0]).filter(Boolean),
+)];
+
+// A block in a project's file: by its markers, else by any heading it has had.
+export function findBlock(text, id, known) {
+  const marked = markedBlock(text, id);
+  if (marked) return marked;
+  for (const heading of known) {
+    const loose = section(text, heading);
+    if (loose) return loose;
+  }
+  return null;
+}
+
 export const wrap = (id, content) => `<!-- template:begin ${id} -->\n${content}\n<!-- template:end ${id} -->`;
 
 export const headings = (text) => {

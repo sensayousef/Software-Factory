@@ -2,7 +2,7 @@
 // Builds a small throwaway template and project repos; never touches real projects.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -10,7 +10,7 @@ import { plan, apply, detectCodeRoots } from './apply.mjs';
 import { scan, record } from './scan.mjs';
 import { findLeaks } from './leak-check.mjs';
 import { rotate } from './rotate-logs.mjs';
-import { loadManifest, ROOT } from './lib.mjs';
+import { loadManifest, markedBlock, ROOT } from './lib.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'core.autocrlf=false', ...args], { cwd, stdio: 'pipe' });
 const write = (root, files) => {
@@ -153,6 +153,38 @@ test('a heading that differs only by a suffix or emoji is not duplicated', (t) =
   assert.equal(read(target, 'CLAUDE.md').match(/Sprint Rule/g).length, 1);
 });
 
+// The template renames its section after the project received it, with or without markers.
+function renamed(t) {
+  const templateRoot = template(t);
+  const text = read(templateRoot, 'CLAUDE.md').replace('## Sprint Rule\nnew wording', '## Sprint Log\nshort wording');
+  write(templateRoot, { 'CLAUDE.md': text });
+  git(templateRoot, 'commit', '-aqm', 'rename the section');
+  return templateRoot;
+}
+
+test('a section the template renamed is updated in place, not added a second time', (t) => {
+  const target = oldProject(t);
+  apply({ templateRoot: renamed(t), target, components: ['sprint-log'] });
+  const claude = read(target, 'CLAUDE.md');
+  assert.match(claude, /## Sprint Log\nshort wording/);
+  assert.doesNotMatch(claude, /## Sprint Rule/);
+  assert.match(claude, /## My Own Section\nkeep me/);
+});
+
+test('a renamed section the project reworded is a conflict, not a new section', (t) => {
+  const target = oldProject(t, { 'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nour team does it differently\n' });
+  assert.equal(byKey(plan({ templateRoot: renamed(t), target, components: ['sprint-log'] }))['block:sprint-log'], 'conflict');
+});
+
+test('the scan stays quiet about an untouched section under its old name', (t) => {
+  const target = oldProject(t);
+  const state = mkdtempSync(join(tmpdir(), 'state-'));
+  t.after(() => rmSync(state, { recursive: true, force: true }));
+  const keys = scan({ templateRoot: renamed(t), projects: [{ name: 'demo', path: target }], state }).findings.map((f) => f.key);
+  assert.deepEqual(keys.filter((k) => k.includes('Sprint Rule')), []);
+  assert.ok(keys.some((k) => k.includes('My Own Section')), 'the scan still reports the project\'s own section');
+});
+
 test('a hook edited only to name its code folders still updates', (t) => {
   const mine = '// our folders\nconst CODE_ROOTS = ["app/src/"];\n// old\n';
   const target = oldProject(t, { 'scripts/sprint-log/record.mjs': mine });
@@ -230,6 +262,111 @@ test('the page component installs on its own, without the skills pack', (t) => {
 test('the skills pack ships the page skill with its update check turned off', (t) => {
   const keys = plan({ target: repo(t, {}), components: ['skills'] }).map((i) => i.key);
   assert.ok(keys.includes('setting:env.AM_NO_UPDATE_CHECK'));
+});
+
+test('the skills pack keeps the five skills the default mode relies on', () => {
+  const units = loadManifest(ROOT).components.skills.units.flat();
+  for (const name of ['ponytail', 'caveman', 'tdd', 'systematic-debugging', 'verification-before-completion']) {
+    assert.ok(units.includes(`.claude/skills/${name}`), name);
+    assert.ok(existsSync(join(ROOT, '.claude', 'skills', name, 'SKILL.md')), name);
+  }
+});
+
+const DEFAULT_COMPONENTS = ['sprint-log', 'lessons', 'rules', 'skills', 'models', 'html-replies'];
+const previewOf = (target, components) => execFileSync(process.execPath, [join(ROOT, 'scripts', 'template', 'apply.mjs'), target, '--components', components], { encoding: 'utf8' });
+
+test('every component except pstack plans nothing from pstack mode', (t) => {
+  const target = repo(t, {});
+  assert.doesNotMatch(JSON.stringify(plan({ target, components: DEFAULT_COMPONENTS })), /pstack/i);
+  assert.doesNotMatch(previewOf(target, DEFAULT_COMPONENTS.join(',')), /pstack/i);
+});
+
+test('the orchestrate component ships the skill with a dashboard whose starting data is readable', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['orchestrate'] });
+  const page = read(target, '.claude/skills/orchestrate/assets/dashboard.html');
+  const run = JSON.parse(page.match(/id="run">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(run.state, 'PLANNING');
+  assert.deepEqual(run.jobs, []);
+  assert.match(page, /REPORT START[\s\S]*REPORT END/);
+  const table = read(target, '.claude/skills/orchestrate/SKILL.md').match(/\| `stage` \| Means \|[\s\S]*?\n\n/)[0];
+  const documented = table.split('\n').slice(2).flatMap((line) => [...line.split('|')[1]?.matchAll(/`(\w+)`/g) || []].map((m) => m[1]));
+  const drawn = [...page.match(/const STAGE = \{([\s\S]*?)\n  \};/)[1].matchAll(/(\w+): \[/g)].map((m) => m[1]);
+  assert.deepEqual(documented.sort(), drawn.sort(), 'the page draws every stage the skill names');
+  assert.match(read(target, '.claude/skills/orchestrate/SKILL.md'), /assets\/dashboard\.html/);
+});
+
+test('the models component sets the subagent model and effort and ships the hook with its script', (t) => {
+  const target = repo(t, { '.claude/settings.json': JSON.stringify({ model: 'opus', env: { MINE: '1' } }) });
+  apply({ target, components: ['models'] });
+  const s = JSON.parse(read(target, '.claude/settings.json'));
+  assert.deepEqual(s.env, { MINE: '1', CLAUDE_CODE_SUBAGENT_MODEL: 'claude-sonnet-5-6', CLAUDE_CODE_SUBAGENT_EFFORT: 'medium' });
+  assert.equal(s.model, 'opus', 'an existing setting is never replaced');
+  assert.match(s.hooks.PreToolUse[0].hooks[0].command, /scripts\/agents\/default-model\.mjs/);
+  assert.ok(existsSync(join(target, 'scripts/agents/default-model.mjs')));
+});
+
+test('an agent that would ignore the default model is started on Sonnet, a named model is kept', () => {
+  const hook = join(ROOT, 'scripts', 'agents', 'default-model.mjs');
+  const start = (input) => {
+    const { status, stdout } = spawnSync(process.execPath, [hook], { input, encoding: 'utf8' });
+    assert.equal(status, 0);
+    return stdout && JSON.parse(stdout).hookSpecificOutput.updatedInput;
+  };
+  const call = (tool_input) => start(JSON.stringify({ tool_name: 'Agent', tool_input }));
+  assert.deepEqual(call({ subagent_type: 'Explore', prompt: 'x' }), { subagent_type: 'Explore', prompt: 'x', model: 'sonnet' });
+  assert.equal(call({ subagent_type: 'architect' }).model, 'sonnet');
+  assert.equal(call({ subagent_type: 'general-purpose', model: 'opus' }), '');
+  for (const subagent_type of [undefined, 'general-purpose', 'claude', 'fork']) assert.equal(call({ subagent_type }), '', String(subagent_type));
+  assert.equal(start('not json'), '', 'an unreadable call is left alone');
+});
+
+test('the pstack component plans its skills, its settings, its block and only the model hook', (t) => {
+  const items = plan({ target: repo(t, {}), components: ['pstack'] });
+  const status = byKey(items.filter((i) => i.kind !== 'hook'));
+  for (const key of ['.claude/skills/pstack/SKILL.md', '.claude/skills/pstack-bridge/SKILL.md', '.claude/skills/deslop/SKILL.md',
+    'setting:extraKnownMarketplaces.cursor-plugins.source.ref', 'setting:enabledPlugins.pstack@cursor-plugins', 'block:pstack', 'lines:.gitattributes']) {
+    assert.equal(status[key], 'add', key);
+  }
+  const hooks = items.filter((i) => i.kind === 'hook');
+  assert.equal(hooks.length, 1);
+  assert.equal(hooks[0].event, 'PreToolUse');
+  assert.match(hooks[0].hook.command, /require-model\.mjs/);
+  assert.match(previewOf(repo(t, {}), 'pstack'), /\.claude\/skills\/pstack\/SKILL\.md/);
+});
+
+test('applying pstack writes the pin, one hook and one block, and leaves default settings alone', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['pstack'] });
+  const written = JSON.parse(read(target, '.claude/settings.json'));
+  assert.equal(written.enabledPlugins['pstack@cursor-plugins'], true);
+  assert.deepEqual(Object.keys(written.hooks), ['PreToolUse']);
+  assert.deepEqual(Object.keys(written).sort(), ['enabledPlugins', 'extraKnownMarketplaces', 'hooks']);
+  assert.match(read(target, 'CLAUDE.md'), /template:begin pstack/);
+});
+
+test('outside the pstack block the shipped rules do not mention pstack', () => {
+  const claude = readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8');
+  const manifest = loadManifest(ROOT);
+  assert.ok(markedBlock(claude, 'pstack'), 'the pstack block exists');
+  const blocks = Object.entries(manifest.components).filter(([name]) => name !== 'pstack').flatMap(([, c]) => c.blocks || []);
+  assert.ok(blocks.length > 0);
+  for (const id of blocks) assert.doesNotMatch(markedBlock(claude, id).content, /pstack/i, id);
+});
+
+test('the template ships no .claude/rules folder and no SessionStart hook', () => {
+  const shipped = Object.values(loadManifest(ROOT).components).flatMap((c) => [...(c.units || []).flat(), ...(c.seed || [])]);
+  assert.deepEqual(shipped.filter((p) => p.startsWith('.claude/rules')), []);
+  assert.equal(existsSync(join(ROOT, '.claude', 'rules')), false);
+  const settings = JSON.parse(readFileSync(join(ROOT, '.claude', 'settings.json'), 'utf8'));
+  assert.equal('SessionStart' in (settings.hooks || {}), false);
+});
+
+test('a project that takes the skills without pstack passes the validator it receives', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['skills'] });
+  assert.equal(existsSync(join(target, '.claude/skills/pstack-bridge')), false);
+  assert.match(execFileSync(process.execPath, ['scripts/skills/validate.mjs'], { cwd: target, encoding: 'utf8', stdio: 'pipe' }), /^OK/);
 });
 
 test('--skip leaves an added line or setting alone', (t) => {
